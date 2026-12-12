@@ -2539,7 +2539,15 @@ var qrcode = function() {
   var lock = null;
   function despierto(){ try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function(l){ lock = l; }).catch(function(){}); } catch (e) {} }
   document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'visible') despierto(); });
+  var AUTO = '__AUTO__' === '1' || /[?&](auto|vmix)\b/.test(location.search);
   $('inicio').onclick = function(){ $('inicio').remove(); full(); despierto(); arrancado = true; mov(); siguiente(); };
+  if (AUTO) {
+    $('inicio').remove(); arrancado = true;
+    document.body.classList.add('quieto');
+    document.removeEventListener('mousemove', mov);
+    var st = document.createElement('style'); st.textContent = '#info{display:none!important}'; document.head.appendChild(st);
+    siguiente();
+  }
 
   abrirDB().then(dbTodo).then(function(guardadas){
     guardadas.forEach(function(v){ conocidos[v.id] = 1; agregarFoto(v, false); });
